@@ -1,0 +1,170 @@
+html {
+    width: 100%;
+    height: 100%;
+}
+
+body {
+    width: 100%;
+    min-height: 100%;
+    flex-direction: column;
+    display: flex;
+    margin: 0 0 70px 0;
+    font-family: "Cambria", serif;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    position: sticky;
+    background-color: #0f94b4;
+    color: white;
+    height: 65px;
+}
+
+/* layout.php */
+
+/*Page creer_etudiant*/
+.creation_etudiant {
+    font-size: 115%;
+    padding: 20px;
+    background-color: #0B0632;
+    transition: background-color .5s;
+    color: white;
+    border: 5px solid #FF4949;
+    border-radius: 20px;
+}
+
+.creation_etudiant:focus-within {
+    background-color: #641E3A;
+}
+
+.legend_creation_etudiant {
+    font-size: 130%;
+    background-color: #FF4949;
+    border-radius: 10px;
+    color: #fff;
+    padding: 3px 6px;
+}
+
+input + span {
+    padding-right: 30px;
+}
+
+.email:invalid + span:after {
+    position: absolute;
+    content: "✖";
+    padding-left: 5px;
+    color: #8b0000;
+}
+
+.email:valid + span:after {
+    position: absolute;
+    content: "✓";
+    padding-left: 5px;
+    color: #009000;
+}
+
+.tel:invalid + span:after {
+    position: absolute;
+    content: "✖";
+    padding-left: 5px;
+    color: #8b0000;
+}
+
+.tel:valid + span:after {
+    position: absolute;
+    content: "✓";
+    padding-left: 5px;
+    color: #009000;
+}
+
+.submit_creation_etudiant {
+    font-size: 110%;
+    background-color: #0f94b4;
+    color: white;
+    border-radius: 5px;
+    border-color: #0f94b4;
+    box-shadow: 4px 4px 8px black;
+}
+
+/*Fin page creer_etudiant*/
+
+
+.nom {
+    text-decoration: none;
+    color: inherit;
+}
+
+.alertes {
+    text-decoration: none;
+    color: inherit;
+}
+
+.img_ico_header_connected {
+    width: 5%;
+    margin-left: 6px;
+    margin-right: 11px;
+    margin-top: 7px;
+}
+
+.img_ico_header_connected:hover {
+    width: 5%;
+    margin-left: 5px;
+    margin-right: 10px;
+    margin-top: 5px;
+    background-color: rgb(136, 135, 135);
+    border: 1px solid rgb(169, 168, 168);
+    border-radius: 3px;
+}
+
+.img_ico_header {
+    width: 22%;
+    margin-right: 11px;
+    margin-top: 7px;
+}
+
+.img_ico_header:hover {
+    width: 22%;
+    margin-top: 5px;
+    margin-right: 10px;
+    background-color: rgb(136, 135, 135);
+    border: 1px solid rgb(169, 168, 168);
+    border-radius: 3px;
+}
+
+.div_img {
+    border-right: 1px solid white;
+}
+
+.div_title {
+    font-size: 80%
+}
+
+.div_ico_header {
+    text-align: right;
+}
+
+.img_header {
+    width: 58%;
+}
+
+/* JE LE METS EN COMMENTAIRE POUR CERTAINES PAGE
+button {
+    width: 10px;
+    height: 10px;
+}
+*/
+
+
+footer {
+    margin-top: auto;
+    position: absolute;
+    text-align: center;
+    left: 0;
+    width: 100%;
+    background-color: #0f94b4;
+    color: white;
+}
+
+

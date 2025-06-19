@@ -1,0 +1,128 @@
+/* Reset some default browser styles /
+*/
+body, h1, h2, p, form, input, label, select, button {
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Arial', sans-serif;
+}
+
+
+.form-container {
+    display: block;
+    margin: 10px 0;
+}
+
+
+.btn-light {
+    background-color: #fff;
+    color: #3498db;
+}
+
+.rounded-box {
+    background-color: #ecf0f1;
+    padding: 20px;
+    margin: 20px;
+    border-radius: 10px;
+}
+
+
+form {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    box-sizing: border-box;
+}
+
+
+.info-bubble {
+    background-color: #3498db;
+    color: #fff;
+    padding: 5px;
+    border-radius: 5px;
+    margin-top: 5px;
+    font-size: 12px;
+}
+
+
+
+.alert {
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 5px;
+}
+
+.alert-success {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.alert-danger {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+
+@media (max-width: 768px) {
+    .rounded-box {
+        margin: 10px;
+
+    }
+}
+
+
+.lierreur {
+    color: red;
+}
+
+
+.meter-container {
+    display: flex;
+    align-items: center;;
+}
+
+.meter-container label {
+    margin-left: 10px;
+}
+
+meter {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    width: 10%;
+    background: none;
+    background-color: rgba(255, 255, 255, 0.1);
+
+}
+
+
+.progress-bar-container {
+    width: 300px;
+    height: 20px;
+    border: 1px solid #ccc;
+    margin-top: 10px;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0;
+    background-color: green;
+    transition: width 0.3s ease-in-out;
+}
+
+.aligneddiv {
+    display: flex;
+    align-items: flex-start;
+}

@@ -1,0 +1,25 @@
+.bg-custom {
+    background-color: #0f94b4;
+}
+
+
+.affichage {
+    padding: 20px;
+}
+
+.alert-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.alert {
+    border: 1px solid #dee2e6;
+    padding: 15px;
+    border-radius: 5px;
+    background-color: #f8f9fa;
+}
+
+#lanote {
+    margin-top: 10px;
+}
