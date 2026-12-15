@@ -9,7 +9,6 @@ $t = $translations[$lang];
 
 include '../Controller/thingsboard_connexion.php';
 
-$thingsboardUrl = 'http://ohw.us.to:8080';
 $thingsboardToken = getThingsBoardToken();
 
 $msg = '';
@@ -36,42 +35,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ];
 
 
-        $curl = curl_init("{$thingsboardUrl}/api/device");
-        curl_setopt_array($curl, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST => true,
-            CURLOPT_HTTPHEADER => [
-                "Content-Type: application/json",
-                "X-Authorization: Bearer $thingsboardToken"
-            ],
-            CURLOPT_POSTFIELDS => json_encode($data),
-        ]);
-
-        $response = curl_exec($curl);
-        $httpcode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-        curl_close($curl);
-
-        if ($httpcode == 200 || $httpcode == 201) {
-            $deviceData = json_decode($response, true);
-            $deviceId = $deviceData['id']['id'] ?? null;
-
-            if ($deviceId) {
-                $assignUrl = "{$thingsboardUrl}/api/customer/{$customerId}/device/{$deviceId}";
-                $ch = curl_init($assignUrl);
-                curl_setopt($ch, CURLOPT_POST, true);
-                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-                curl_setopt($ch, CURLOPT_HTTPHEADER, [
-                    "Content-Type: application/json",
-                    "X-Authorization: Bearer $thingsboardToken"
-                ]);
-                curl_exec($ch);
-                curl_close($ch);
-            }
-
+        $res = tbCreateDevice($thingsboardToken, $data, $customerId);
+        if ($res['success']) {
             $msg = "Device créé avec succès.";
             $success = 1;
         } else {
-            $msg = "Erreur lors de la création du device : " . $response;
+            $msg = "Erreur lors de la création du device : " . ($res['error'] ?? '');
         }
     }
 

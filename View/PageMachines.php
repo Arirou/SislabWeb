@@ -18,48 +18,20 @@ $t = $translations[$lang];
 
 $user = unserialize($_SESSION['user']);
 
-$thingsboardUrl = 'http://ohw.us.to:8080';
 $token = getThingsBoardToken();
 
 // Récupérer tous les devices
-$ch = curl_init("{$thingsboardUrl}/api/tenant/devices?pageSize=1000&page=0");
-curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-curl_setopt($ch, CURLOPT_HTTPHEADER, [
-    "X-Authorization: Bearer $token",
-    "Content-Type: application/json"
-]);
-$response = curl_exec($ch);
-curl_close($ch);
-$data = json_decode($response, true);
-$devices = $data['data'] ?? [];
+$list = $token ? tbGetAllDevices($token) : ['devices' => []];
+$devices = $list['devices'];
 
 // Récupérer la dernière télémétrie pour chaque device
 $deviceStates = [];
 
 foreach ($devices as $device) {
-    $deviceId = $device['id']['id'];
-    $url = "{$thingsboardUrl}/api/plugins/telemetry/DEVICE/{$deviceId}/values/timeseries?limit=1";
-
-    $ch = curl_init($url);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_HTTPHEADER, [
-        "X-Authorization: Bearer $token",
-        "Content-Type: application/json"
-    ]);
-    $telemetryResponse = curl_exec($ch);
-    curl_close($ch);
-    $telemetry = json_decode($telemetryResponse, true);
-
-    $lastTs = null;
-    foreach ($telemetry as $key => $values) {
-        foreach ($values as $entry) {
-            if ($lastTs === null || $entry['ts'] > $lastTs) {
-                $lastTs = $entry['ts'];
-            }
-        }
+    $deviceId = $device['id']['id'] ?? null;
+    if ($deviceId) {
+        $deviceStates[$deviceId] = tbGetLatestTelemetryTs($token, $deviceId);
     }
-
-    $deviceStates[$deviceId] = $lastTs;
 }
 ?>
 

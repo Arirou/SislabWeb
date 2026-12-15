@@ -65,6 +65,7 @@ $databaseIP->deleteTentativeIp($ip);
 $user = $databaseUser->getUserWithId($_POST['login']);
 
 $role = $databaseUser->getRole($_POST['login']);
+$userFormation = [];
 
 $userObject = new Utilisateur($_POST['login'], $_POST['password'], $user[0]['firstname'], $user[0]['username'], $role, $user[0]['email'], $userFormation);
 $_SESSION['user'] = serialize($userObject);

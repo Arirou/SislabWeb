@@ -223,7 +223,7 @@ if (!isset($_SESSION['user'])) {
     </div>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+<script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async defer></script>
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.lang-option').forEach(el => {
