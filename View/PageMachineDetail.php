@@ -12,7 +12,6 @@ $lang = $_SESSION['lang'] ?? 'french';
 $translations = include '../Controller/translations.php';
 $t = $translations[$lang];
 
-$thingsboardUrl = 'http://ohw.us.to:8080';
 $token = getThingsBoardToken();
 
 $deviceId = $_GET['deviceId'] ?? null;
@@ -23,26 +22,10 @@ if (!$deviceId) {
 }
 
 // Infos du device
-$ch = curl_init("{$thingsboardUrl}/api/device/{$deviceId}");
-curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-curl_setopt($ch, CURLOPT_HTTPHEADER, [
-    "X-Authorization: Bearer $token",
-    "Content-Type: application/json"
-]);
-$response = curl_exec($ch);
-curl_close($ch);
-$device = json_decode($response, true);
+$device = $token ? tbGetDeviceById($token, $deviceId) : null;
 
 // Clés
-$ch = curl_init("{$thingsboardUrl}/api/plugins/telemetry/DEVICE/{$deviceId}/keys/timeseries");
-curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-curl_setopt($ch, CURLOPT_HTTPHEADER, [
-    "X-Authorization: Bearer $token",
-    "Content-Type: application/json"
-]);
-$keysResponse = curl_exec($ch);
-curl_close($ch);
-$keys = json_decode($keysResponse, true);
+$keys = ($token && $device) ? tbGetTelemetryKeys($token, $deviceId) : [];
 
 // Données
 $startTs = (time() - 30 * 86400) * 1000;
@@ -51,19 +34,10 @@ $allData = [];
 $latestValues = [];
 
 foreach ($keys as $key) {
-    $url = "{$thingsboardUrl}/api/plugins/telemetry/DEVICE/{$deviceId}/values/timeseries?keys={$key}&startTs={$startTs}&endTs={$endTs}&interval=3600000&agg=NONE";
-    $ch = curl_init($url);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_HTTPHEADER, [
-        "X-Authorization: Bearer $token",
-        "Content-Type: application/json"
-    ]);
-    $telemetryResponse = curl_exec($ch);
-    curl_close($ch);
-    $parsed = json_decode($telemetryResponse, true);
-    if (isset($parsed[$key])) {
-        $allData[$key] = $parsed[$key];
-        $latestValues[$key] = end($parsed[$key]);
+    $series = tbGetTelemetrySeries($token, $deviceId, $key, $startTs, $endTs);
+    if (!empty($series)) {
+        $allData[$key] = $series;
+        $latestValues[$key] = end($series);
     }
 }
 ?>
@@ -89,7 +63,7 @@ foreach ($keys as $key) {
             <p><strong><?= $t['device_name'] ?> :</strong> <?= htmlspecialchars($device['name']) ?></p>
             <p><strong><?= $t['device_type'] ?> :</strong> <?= htmlspecialchars($device['type']) ?></p>
             <p><strong><?= $t['device_label'] ?> :</strong> <?= htmlspecialchars($device['label'] ?? '-') ?></p>
-            <p><strong><?= $t['device_gateway'] ?> :</strong> <?= $device['additionalInfo']['gateway'] ?? 'Non spécifié' ?></p>
+            <p><strong><?= $t['device_gateway'] ?> :</strong> <?= isset($device['additionalInfo']['gateway']) ? ($device['additionalInfo']['gateway'] ? 'Oui' : 'Non') : 'Non spécifié' ?></p>
             <p><strong><?= $t['device_description'] ?> :</strong> <?= htmlspecialchars($device['additionalInfo']['description'] ?? '-') ?></p>
         </div>
 
@@ -101,7 +75,7 @@ foreach ($keys as $key) {
                 if (!$isNumeric) continue;
                 $last = $latestValues[$key];
                 $lastVal = htmlspecialchars($last['value']);
-                $lastTime = date('d/m/Y H:i:s', $last['ts'] / 1000);
+                $lastTime = date('d/m/Y H:i:s', intval($last['ts'] / 1000));
                 $chartId = "chart_" . preg_replace('/[^a-zA-Z0-9_]/', '_', $key);
                 ?>
                 <div class="chart-container mb-5">
@@ -138,7 +112,7 @@ foreach ($keys as $key) {
     }
 
     function exportData(format) {
-        const filename = 'telemetrie_<?= addslashes($device['name']) ?>';
+        const filename = 'telemetrie_<?= addslashes($device['name'] ?? 'device') ?>';
 
         if (format === 'json') {
             const blob = new Blob([JSON.stringify(telemetryData, null, 2)], { type: 'application/json' });
@@ -165,7 +139,7 @@ foreach ($keys as $key) {
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF();
             doc.setFontSize(16);
-            doc.text("<?= addslashes($t['pdf_report_title']) ?> - <?= addslashes($device['name']) ?>", 10, 10);
+            doc.text("<?= addslashes($t['pdf_report_title']) ?> - <?= addslashes($device['name'] ?? 'device') ?>", 10, 10);
             let y = 20;
             const charts = document.querySelectorAll('canvas');
             let chartIndex = 0;
@@ -214,7 +188,7 @@ foreach ($keys as $key) {
         new Chart(document.getElementById("<?= $chartId ?>").getContext('2d'), {
             type: 'line',
             data: {
-                labels: <?= json_encode(array_map(fn($v) => date('d/m H:i', $v['ts'] / 1000), $values)) ?>,
+                labels: <?= json_encode(array_map(fn($v) => date('d/m H:i', intval($v['ts'] / 1000)), $values)) ?>,
                 datasets: [{
                     label: "<?= $key ?>",
                     data: <?= json_encode(array_map(fn($v) => floatval($v['value']), $values)) ?>,

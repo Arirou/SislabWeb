@@ -14,23 +14,8 @@ $t = $translations[$lang];
 $user = unserialize($_SESSION['user']);
 
 // Récupération des clients ThingsBoard ici même
-$thingsboardUrl = 'http://ohw.us.to:8080';
 $thingsboardToken = getThingsBoardToken();
-
-$ch = curl_init("{$thingsboardUrl}/api/customers?pageSize=1000&page=0");
-curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-curl_setopt($ch, CURLOPT_HTTPHEADER, [
-    "Content-Type: application/json",
-    "X-Authorization: Bearer $thingsboardToken"
-]);
-$response = curl_exec($ch);
-curl_close($ch);
-
-$customers = [];
-$data = json_decode($response, true);
-if (isset($data['data'])) {
-    $customers = $data['data'];
-}
+$customers = $thingsboardToken ? tbGetCustomers($thingsboardToken) : [];
 ?>
 
 <section class="container mt-5">

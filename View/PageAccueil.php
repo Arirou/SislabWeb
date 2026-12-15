@@ -16,38 +16,6 @@ $lang = $_SESSION['lang'] ?? 'french';
 $translations = include '../Controller/translations.php';
 $t = $translations[$lang];
 
-function getAllDevices($url, $token) {
-    $ch = curl_init("{$url}:8080/api/tenant/devices?pageSize=1000&page=0");
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_HTTPHEADER, [
-        'Content-Type: application/json',
-        'Authorization: Bearer ' . $token
-    ]);
-    curl_setopt($ch, CURLOPT_HTTPGET, true);
-    $response = curl_exec($ch);
-    curl_close($ch);
-    $data = json_decode($response, true);
-    return ['devices' => $data['data'] ?? [], 'total' => $data['totalElements'] ?? count($data['data'] ?? [])];
-}
-
-function getLastTelemetryTs($url, $token, $deviceId) {
-    $ch = curl_init("{$url}:8080/api/plugins/telemetry/DEVICE/{$deviceId}/values/timeseries?limit=1");
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_HTTPHEADER, [
-        'Content-Type: application/json',
-        'X-Authorization: Bearer ' . $token
-    ]);
-    curl_setopt($ch, CURLOPT_HTTPGET, true);
-    $response = curl_exec($ch);
-    curl_close($ch);
-    $data = json_decode($response, true);
-    if (!empty($data)) {
-        $firstKey = array_key_first($data);
-        return $data[$firstKey][0]['ts'] ?? null;
-    }
-    return null;
-}
-
 function isDeviceActive($lastTs) {
     $now = round(microtime(true) * 1000);
     $diff = $now - $lastTs;
@@ -57,10 +25,8 @@ function isDeviceActive($lastTs) {
 if (isset($_SESSION['user'])) {
     $user = unserialize($_SESSION['user']);
 
-
-    $url = "http://ohw.us.to";
     $token = getThingsBoardToken();
-    $list  = $token ? getAllDevices($url, $token) : ['devices' => [], 'total' => 0];
+    $list  = $token ? tbGetAllDevices($token) : ['devices' => [], 'total' => 0];
 
     $devices         = $list['devices'];
     $totalDevices    = $list['total'];
@@ -72,7 +38,7 @@ if (isset($_SESSION['user'])) {
         $deviceId   = $device['id']['id'] ?? null;
         $deviceName = $device['name'] ?? 'Inconnu';
         if ($deviceId) {
-            $lastTs = getLastTelemetryTs($url, $token, $deviceId);
+            $lastTs = tbGetLatestTelemetryTs($token, $deviceId);
             if (isDeviceActive($lastTs)) {
                 $activeDevices++;
                 $deviceStates[] = ['name' => $deviceName, 'state' => 'active'];
